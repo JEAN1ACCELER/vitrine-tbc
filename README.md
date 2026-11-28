@@ -16,6 +16,8 @@ Portal de experiências e reservas para comunidades, guias e operadores locais. 
 
 Na primeira inicialização, o servidor cria as tabelas, índices e quatro roteiros de exemplo. A criação é idempotente; roteiros já cadastrados não são sobrescritos.
 
+O relatório acadêmico do projeto está em [TRABALHO_ACADEMICO.md](TRABALHO_ACADEMICO.md).
+
 ## Fluxos disponíveis
 
 - A vitrine apresenta e filtra roteiros; o formulário calcula total e sinal de 30%, incluindo transporte e alimentação opcionais.
@@ -24,7 +26,3 @@ Na primeira inicialização, o servidor cria as tabelas, índices e quatro rotei
 - O CRUD de roteiros permite cadastrar, listar, editar, desativar e reativar experiências. Desativar retira o roteiro da vitrine sem apagar reservas históricas; a capacidade não pode ser reduzida abaixo de reservas já registradas.
 - A API administrativa de roteiros usa `GET` e `POST /api/admin/tours`, `PUT` e `DELETE /api/admin/tours/:id`, além de `PATCH /api/admin/tours/:id/status` para reativar. Todas exigem o cabeçalho `x-admin-token`.
 - O sinal não é cobrado automaticamente: a confirmação do pagamento é feita pela comunidade.
-
-## Próximos passos para produção
-
-Configure HTTPS, faça backup periódico do PostgreSQL, use uma chave administrativa forte e adicione autenticação individual para cada comunidade. Para cobrança online, integre um provedor de pagamentos e confirme o pagamento por webhook; não marque pagamentos como recebidos sem confirmação do provedor.
