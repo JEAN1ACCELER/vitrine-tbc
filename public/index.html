@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2f3e9">
+  <meta name="theme-color" content="#091f3a">
   <meta name="description" content="Encontre experiências de turismo de base comunitária e reserve direto com quem cuida do território.">
-  <title>Raiz | Turismo de base comunitária</title>
+  <title>Raiz de Ita | Turismo de base comunitária</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,9 +15,8 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#inicio" aria-label="Raiz - início">
-      <span class="brand-mark">R</span>
-      <span>Raiz</span>
+    <a class="brand" href="#inicio" aria-label="Raiz de Ita - início">
+      <img class="brand-logo" src="/images/logo-raiz-de-ita.png" alt="Raiz de Ita">
     </a>
     <nav class="site-nav" aria-label="Navegação principal">
       <a href="#experiencias">Experiências</a>
@@ -30,12 +29,23 @@
   <main>
     <section class="hero" id="inicio">
       <div class="hero-content">
-        <p class="eyebrow">Turismo de base comunitária</p>
-        <h1>Explore o Amazonas com quem vive aqui.</h1>
-        <p>Reserve experiências locais em pequenos grupos e ajude a fortalecer comunidades da Amazônia.</p>
-        <a class="primary-button" href="#experiencias">Ver experiências <span>↓</span></a>
+        <p class="eyebrow">Experiências em Itacoatiara</p>
+        <h1>Encontre uma experiência para viver.</h1>
+        <p>Compare roteiros locais, escolha uma data e reserve direto com a comunidade.</p>
+        <form class="travel-search" id="travel-search">
+          <label class="search-field search-destination"><span>Destino</span><input id="search-text" type="search" placeholder="Praça, orla, eventos..."></label>
+          <label class="search-field"><span>Quando</span><input id="search-date" type="date"></label>
+          <label class="search-field search-guests"><span>Visitantes</span><select id="search-guests"><option value="1">1 pessoa</option><option value="2" selected>2 pessoas</option><option value="3">3 pessoas</option><option value="4">4 pessoas</option><option value="5">5 ou mais</option></select></label>
+          <button class="search-button" type="submit">Pesquisar</button>
+        </form>
       </div>
-      <div class="hero-visual" role="img" aria-label="Rio amazônico rodeado pela floresta"></div>
+      <div class="hero-visual" role="img" aria-label="Paisagem amazônica de Itacoatiara"></div>
+    </section>
+
+    <section class="trust-strip" aria-label="Benefícios da plataforma">
+      <p><span>01</span><strong>Reserve com a comunidade</strong></p>
+      <p><span>02</span><strong>Veja vagas antes de ir</strong></p>
+      <p><span>03</span><strong>Grupos com limite diário</strong></p>
     </section>
 
     <section class="about-strip" id="como-funciona">
@@ -58,7 +68,6 @@
           <button class="filter" type="button" data-filter="Evento cultural">Eventos</button>
           <button class="filter" type="button" data-filter="Vivência cultural">História</button>
           <button class="filter" type="button" data-filter="Passeio natural">Natureza</button>
-          <button class="filter" type="button" data-filter="Passeio de voadeira">Rio</button>
         </div>
       </div>
       <div class="tour-grid" id="tour-grid" aria-live="polite">
@@ -98,7 +107,7 @@
   </main>
 
   <footer class="site-footer">
-    <a class="brand" href="#inicio"><span class="brand-mark">R</span><span>Raiz</span></a>
+    <a class="brand" href="#inicio" aria-label="Raiz de Ita - início"><img class="brand-logo" src="/images/logo-raiz-de-ita.png" alt="Raiz de Ita"></a>
     <p>Turismo com origem comunitária.</p>
   </footer>
 
@@ -184,7 +193,6 @@
           <option>Vivência cultural</option>
           <option>Evento cultural</option>
           <option>Passeio natural</option>
-          <option>Passeio de voadeira</option>
         </select></label>
         <label>Duração<input name="duration" maxlength="60" required></label>
         <label class="wide">Localização<input name="location" maxlength="160" required></label>

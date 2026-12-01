@@ -1,5 +1,5 @@
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const state = { tours: [], managedTours: [], activeTour: null, filter: 'Todos', available: null, authenticated: false, user: null, visitorAuthenticated: false, visitor: null };
+const state = { tours: [], managedTours: [], activeTour: null, filter: 'Todos', searchText: '', searchGuests: 2, available: null, authenticated: false, user: null, visitorAuthenticated: false, visitor: null };
 
 function cents(value) {
   return money.format(Number(value || 0) / 100);
@@ -21,7 +21,12 @@ async function api(url, options = {}) {
 
 function renderTours() {
   const grid = document.querySelector('#tour-grid');
-  const tours = state.filter === 'Todos' ? state.tours : state.tours.filter((tour) => tour.category === state.filter);
+  const query = state.searchText.trim().toLowerCase();
+  const tours = state.tours.filter((tour) => {
+    const matchesCategory = state.filter === 'Todos' || tour.category === state.filter;
+    const searchable = `${tour.name} ${tour.category} ${tour.location} ${tour.description}`.toLowerCase();
+    return matchesCategory && (!query || searchable.includes(query));
+  });
   if (!tours.length) {
     grid.innerHTML = '<p class="empty-list">Nenhum roteiro encontrado nesta categoria.</p>';
     return;
@@ -62,7 +67,7 @@ function openBooking(tourId) {
   const form = document.querySelector('#booking-form');
   form.reset();
   form.elements.tourId.value = tour.id;
-  form.elements.guests.value = 2;
+  form.elements.guests.value = state.searchGuests || 2;
   if (state.visitorAuthenticated) {
     form.elements.name.value = state.visitor.name || '';
     form.elements.email.value = state.visitor.email || '';
@@ -73,7 +78,13 @@ function openBooking(tourId) {
   form.elements.transport.disabled = !tour.transport_price_cents;
   form.elements.meal.disabled = !tour.meal_price_cents;
   const today = new Date();
-  document.querySelector('[name="date"]').min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const dateInput = document.querySelector('[name="date"]');
+  dateInput.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const searchDate = document.querySelector('#search-date')?.value;
+  if (searchDate && searchDate >= dateInput.min) {
+    dateInput.value = searchDate;
+    checkAvailability();
+  }
   document.querySelector('#availability').textContent = 'Escolha uma data para consultar as vagas.';
   document.querySelector('#booking-error').textContent = '';
   updateBookingPrice();
@@ -277,6 +288,23 @@ async function saveTour(event) {
     error.textContent = saveError.message;
   }
 }
+
+document.querySelector('#travel-search').addEventListener('submit', (event) => {
+  event.preventDefault();
+  state.searchText = document.querySelector('#search-text').value;
+  state.searchGuests = Number(document.querySelector('#search-guests').value);
+  renderTours();
+  document.querySelector('#experiencias').scrollIntoView({ behavior: 'smooth' });
+});
+
+document.querySelector('#search-text').addEventListener('input', (event) => {
+  state.searchText = event.target.value;
+  renderTours();
+});
+
+document.querySelector('#search-guests').addEventListener('change', (event) => {
+  state.searchGuests = Number(event.target.value);
+});
 
 document.querySelector('#filters').addEventListener('click', (event) => {
   const button = event.target.closest('[data-filter]');
