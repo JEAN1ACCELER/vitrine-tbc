@@ -9,14 +9,43 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const depositRate = 0.3;
+const adminSessions = new Map();
+const userSessions = new Map();
 
 app.use(express.json({ limit: '32kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+function getCookie(req, name) {
+  const match = (req.headers.cookie || '').split(';').map((item) => item.trim()).find((item) => item.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(match.indexOf('=') + 1)) : null;
+}
+
+function getSession(req) {
+  const cookieSession = getCookie(req, 'raiz_session');
+  const bearerSession = req.get('authorization')?.startsWith('Bearer ') ? req.get('authorization').slice(7) : null;
+  const sessionId = cookieSession || bearerSession;
+  return sessionId ? adminSessions.get(sessionId) : null;
+}
+
+function hashPassword(password) {
+  const crypto = require('node:crypto');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${hash}`;
+}
+
+function verifyPassword(password, encoded) {
+  const crypto = require('node:crypto');
+  const [algorithm, salt, storedHash] = String(encoded).split(':');
+  if (algorithm !== 'scrypt' || !salt || !storedHash) return false;
+  const hash = crypto.scryptSync(password, salt, 64);
+  const stored = Buffer.from(storedHash, 'hex');
+  return stored.length === hash.length && crypto.timingSafeEqual(stored, hash);
+}
+
 function adminOnly(req, res, next) {
-  const expected = process.env.ADMIN_TOKEN;
-  if (!expected || req.get('x-admin-token') !== expected) {
-    return res.status(401).json({ error: 'Chave administrativa inválida.' });
+  if (!getSession(req)) {
+    return res.status(401).json({ error: 'Faça login para acessar esta área.' });
   }
   return next();
 }
@@ -26,6 +55,92 @@ function isValidDate(value) {
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
+
+app.post('/api/login', (req, res) => {
+  const user = process.env.ADMIN_USER || 'admin@raiz.com';
+  const password = process.env.ADMIN_PASSWORD || process.env.ADMIN_TOKEN;
+  if (!password) return res.status(500).json({ error: 'Login administrativo não configurado.' });
+  if (typeof req.body?.email !== 'string' || typeof req.body?.password !== 'string') {
+    return res.status(400).json({ error: 'Informe e-mail e senha.' });
+  }
+  if (req.body.email.trim().toLowerCase() !== user.toLowerCase() || req.body.password !== password) {
+    return res.status(401).json({ error: 'E-mail ou senha inválidos.' });
+  }
+  const crypto = require('node:crypto');
+  const sessionId = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(sessionId, { user, createdAt: Date.now() });
+  res.setHeader('Set-Cookie', `raiz_session=${encodeURIComponent(sessionId)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800`);
+  res.json({ authenticated: true, user });
+});
+
+app.post('/api/logout', (req, res) => {
+  const sessionId = getCookie(req, 'raiz_session');
+  if (sessionId) adminSessions.delete(sessionId);
+  res.setHeader('Set-Cookie', 'raiz_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+  res.json({ authenticated: false });
+});
+
+app.get('/api/me', (req, res) => {
+  const session = getSession(req);
+  const userSessionId = getCookie(req, 'raiz_user_session');
+  const userSession = userSessionId ? userSessions.get(userSessionId) : null;
+  res.json({
+    authenticated: Boolean(session),
+    user: session?.user || null,
+    visitorAuthenticated: Boolean(userSession),
+    visitor: userSession ? { id: userSession.id, name: userSession.name, email: userSession.email } : null
+  });
+});
+
+app.post('/api/signup', async (req, res, next) => {
+  const { name, email, phone, password } = req.body || {};
+  if (typeof name !== 'string' || name.trim().length < 2 || typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email) || typeof password !== 'string' || password.length < 6) {
+    return res.status(400).json({ error: 'Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.' });
+  }
+  try {
+    const normalizedEmail = email.trim().toLowerCase();
+    const crypto = require('node:crypto');
+    const existing = await pool.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
+    if (existing.rowCount) return res.status(409).json({ error: 'Já existe uma conta com este e-mail.' });
+    const result = await pool.query(
+      'INSERT INTO users (name, email, phone, password_hash) VALUES ($1, $2, $3, $4) RETURNING id, name, email',
+      [name.trim(), normalizedEmail, typeof phone === 'string' ? phone.trim() : null, hashPassword(password)]
+    );
+    const account = result.rows[0];
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    userSessions.set(sessionId, account);
+    res.setHeader('Set-Cookie', `raiz_user_session=${encodeURIComponent(sessionId)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800`);
+    res.status(201).json({ authenticated: true, visitor: account });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/api/user/login', async (req, res, next) => {
+  const { email, password } = req.body || {};
+  if (typeof email !== 'string' || typeof password !== 'string') return res.status(400).json({ error: 'Informe e-mail e senha.' });
+  try {
+    const result = await pool.query('SELECT id, name, email, password_hash FROM users WHERE email = $1', [email.trim().toLowerCase()]);
+    if (!result.rowCount || !verifyPassword(password, result.rows[0].password_hash)) {
+      return res.status(401).json({ error: 'E-mail ou senha inválidos.' });
+    }
+    const account = { id: result.rows[0].id, name: result.rows[0].name, email: result.rows[0].email };
+    const crypto = require('node:crypto');
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    userSessions.set(sessionId, account);
+    res.setHeader('Set-Cookie', `raiz_user_session=${encodeURIComponent(sessionId)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800`);
+    res.json({ authenticated: true, visitor: account });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/api/user/logout', (req, res) => {
+  const sessionId = getCookie(req, 'raiz_user_session');
+  if (sessionId) userSessions.delete(sessionId);
+  res.setHeader('Set-Cookie', 'raiz_user_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+  res.json({ authenticated: false });
+});
 
 function normalizeTourPayload(body) {
   const textFields = ['name', 'category', 'location', 'description', 'duration', 'imageUrl'];
@@ -310,7 +425,7 @@ app.use((error, _req, res, _next) => {
 
 async function start() {
   if (!process.env.DATABASE_URL) throw new Error('Configure DATABASE_URL no arquivo .env.');
-  if (!process.env.ADMIN_TOKEN) throw new Error('Configure ADMIN_TOKEN no arquivo .env.');
+  if (!process.env.ADMIN_USER && !process.env.ADMIN_TOKEN) throw new Error('Configure ADMIN_USER e ADMIN_PASSWORD ou ADMIN_TOKEN no arquivo .env.');
   const schema = await fs.readFile(path.join(__dirname, 'schema.sql'), 'utf8');
   await pool.query(schema);
   app.listen(port, () => console.log(`Vitrine TBC disponível em http://localhost:${port}`));

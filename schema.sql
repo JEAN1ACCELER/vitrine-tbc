@@ -37,10 +37,19 @@ CREATE INDEX IF NOT EXISTS reservations_tour_date_status_idx
     ON reservations(tour_id, visit_date, status);
 CREATE INDEX IF NOT EXISTS reservations_date_idx ON reservations(visit_date);
 
+CREATE TABLE IF NOT EXISTS users(
+      id BIGSERIAL PRIMARY KEY
+    , name TEXT NOT NULL
+    , email TEXT NOT NULL UNIQUE
+    , password_hash TEXT NOT NULL
+    , phone TEXT
+    , created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 INSERT INTO tours (slug, name, category, location, description, duration, image_url, price_cents, transport_price_cents, meal_price_cents, capacity_per_day)
 VALUES
-      ('trilha-das-aguas', 'Trilha das Águas', 'Trilha ecológica', 'Comunidade São Jorge · AM', 'Caminhada por mata de terra firme, igarapés e uma queda d’água cuidada pela comunidade.', '5 horas', 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=85', 14500, 8000, 4500, 12)
-    , ('rio-ao-amanhecer', 'Rio ao amanhecer', 'Pesca esportiva', 'Lago do Puraquequara · AM', 'Saída cedo com guia local, pesca esportiva de baixo impacto e café da manhã regional.', '6 horas', 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=85', 22000, 12000, 5500, 8)
-    , ('saberes-da-floresta', 'Saberes da floresta', 'Vivência comunitária', 'Aldeia Nova Esperança · AM', 'Um dia de troca com famílias da comunidade, oficina de artesanato e almoço feito no território.', 'Dia inteiro', 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=85', 18000, 9500, 6000, 10)
+      ('praca-luiza-valerio', 'Praça Luiza Valério', 'Vivência cultural', 'Praça do Relógio · Itacoatiara, AM', 'Conheça a Praça do Relógio, criada em 1968 pelo prefeito Aurélio Vieira dos Santos. A torre histórica ajudou como referência de horário para navegantes e permanece como marco urbano às margens do Amazonas.', '2 horas', '/images/praca-do-relogio-itacoatiara.png', 4500, 3500, 2500, 20)
+    , ('orla-de-itacoatiara', 'Orla de Itacoatiara', 'Passeio natural', 'Orla fluvial · Itacoatiara, AM', 'A Orla de Itacoatiara é um refúgio natural com praias de água doce, paisagens exuberantes e tranquilidade. Caminhadas à beira-rio, observação da natureza e passeios de barco proporcionam momentos inspiradores para famílias e viajantes.', '3 horas', '/images/orla-de-itacoatiara.png', 6000, 4500, 3000, 30)
+    , ('centro-de-eventos-juracema-holanda', 'Centro de Eventos Juracema Holanda', 'Evento cultural', 'Bairro São Francisco · Itacoatiara, AM', 'Conheça o principal espaço cultural de Itacoatiara, palco de shows, conferências, feiras e festivais como Fecani e ExpoFest. Uma oportunidade para viver a arte, a convivência comunitária e o calendário cultural da cidade.', '4 horas', '/images/centro-de-eventos-juracema-holanda.png', 5000, 4000, 3000, 40)
     , ('voadeira-do-sol', 'Voadeira do Sol', 'Passeio de voadeira', 'Porto da Ceasa · AM', 'Navegação por furos e praias de rio com parada para banho em área autorizada.', '4 horas', 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85', 16000, 0, 3500, 10)
 ON CONFLICT (slug) DO NOTHING;

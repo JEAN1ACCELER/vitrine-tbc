@@ -10,150 +10,204 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/simple.css">
+  <script src="/simple-app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#inicio" aria-label="Raiz, início"><span class="brand-mark" aria-hidden="true">r.</span><span>raiz<span class="brand-dot">.</span></span></a>
-    <nav class="main-nav" aria-label="Navegação principal">
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Raiz - início">
+      <span class="brand-mark">R</span>
+      <span>Raiz</span>
+    </a>
+    <nav class="site-nav" aria-label="Navegação principal">
       <a href="#experiencias">Experiências</a>
-      <a href="#como-funciona">Sobre a Raiz</a>
+      <a href="#como-funciona">Como funciona</a>
     </nav>
-    <a class="nav-cta" href="#painel">Área da comunidade <span aria-hidden="true">↗</span></a>
+    <button class="account-button" id="open-user-login" type="button">Entrar</button>
+    <button class="login-button" id="open-login" type="button">Área da comunidade</button>
   </header>
 
   <main>
     <section class="hero" id="inicio">
-      <div class="hero-image" role="img" aria-label="Rio cercado pela floresta amazônica"></div>
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> AMAZONAS, BRASIL</p>
-        <h1>O território<br>é o destino<span class="hero-period">.</span></h1>
-        <p class="hero-description">Viva experiências conduzidas por quem conhece, cuida e chama esse lugar de casa.</p>
-        <a class="button button-lime" href="#experiencias">Encontrar meu roteiro <span aria-hidden="true">↘</span></a>
+      <div class="hero-content">
+        <p class="eyebrow">Turismo de base comunitária</p>
+        <h1>Explore o Amazonas com quem vive aqui.</h1>
+        <p>Reserve experiências locais em pequenos grupos e ajude a fortalecer comunidades da Amazônia.</p>
+        <a class="primary-button" href="#experiencias">Ver experiências <span>↓</span></a>
       </div>
-      <div class="hero-note"><span class="note-dot"></span> Viagens que fortalecem comunidades</div>
-      <div class="hero-index">01 <span></span> 04</div>
+      <div class="hero-visual" role="img" aria-label="Rio amazônico rodeado pela floresta"></div>
     </section>
 
-    <section class="intro-band" id="como-funciona">
-      <p class="section-kicker">VIAJE COM PROPÓSITO</p>
-      <div class="intro-content">
-        <h2>Mais que uma visita.<br><em>Uma troca verdadeira.</em></h2>
-        <div class="intro-aside">
-          <p>Seu próximo passeio pode conservar um igarapé, movimentar a economia local e aproximar você de outros modos de viver.</p>
-          <div class="intro-stats"><strong>100%</strong><span>das experiências são conduzidas por anfitriões locais</span></div>
+    <section class="about-strip" id="como-funciona">
+      <p><strong>Reservas locais</strong><span>Contato direto com a comunidade</span></p>
+      <p><strong>Grupos pequenos</strong><span>Limite diário respeitado</span></p>
+      <p><strong>Impacto positivo</strong><span>Turismo conduzido por moradores</span></p>
+    </section>
+
+    <section class="catalog" id="experiencias">
+      <div class="catalog-heading">
+        <div>
+          <p class="eyebrow">Escolha sua experiência</p>
+          <h2>Roteiros disponíveis</h2>
+        </div>
+        <div class="filter-bar" id="filters" aria-label="Filtrar roteiros">
+          <button class="filter active" type="button" data-filter="Todos">Todos</button>
+          <button class="filter" type="button" data-filter="Trilha ecológica">Trilhas</button>
+          <button class="filter" type="button" data-filter="Pesca esportiva">Pesca</button>
+          <button class="filter" type="button" data-filter="Vivência comunitária">Vivências</button>
+          <button class="filter" type="button" data-filter="Evento cultural">Eventos</button>
+          <button class="filter" type="button" data-filter="Vivência cultural">História</button>
+          <button class="filter" type="button" data-filter="Passeio natural">Natureza</button>
+          <button class="filter" type="button" data-filter="Passeio de voadeira">Rio</button>
         </div>
       </div>
+      <div class="tour-grid" id="tour-grid" aria-live="polite">
+        <p class="loading">Carregando roteiros...</p>
+      </div>
     </section>
 
-    <section class="experiences section-wrap" id="experiencias">
-      <div class="section-heading">
-        <div><p class="section-kicker">ESCOLHA SEU CAMINHO</p><h2>Experiências<br><em>com raiz.</em></h2></div>
-        <p class="section-blurb">Roteiros em pequenos grupos, no ritmo da natureza e com impacto positivo por onde passam.</p>
-      </div>
-      <div class="filter-row">
-        <div class="filter-pills" role="group" aria-label="Filtrar por tipo de experiência">
-          <button class="filter-pill is-active" type="button" data-filter="Todos">Todos <span class="filter-count" id="all-count">04</span></button>
-          <button class="filter-pill" type="button" data-filter="Trilha ecológica">Trilhas</button>
-          <button class="filter-pill" type="button" data-filter="Pesca esportiva">Pesca</button>
-          <button class="filter-pill" type="button" data-filter="Vivência comunitária">Vivências</button>
-          <button class="filter-pill" type="button" data-filter="Passeio de voadeira">Rio</button>
+    <section class="admin-panel" id="painel" hidden>
+      <div class="admin-heading">
+        <div>
+          <p class="eyebrow">Área da comunidade</p>
+          <h2>Painel administrativo</h2>
         </div>
-        <span class="results-label" id="results-label">Roteiros disponíveis</span>
+        <button class="secondary-button" id="logout-button" type="button">Sair</button>
       </div>
-      <div class="tour-grid" id="tour-grid" aria-live="polite"><div class="loading-state">Carregando experiências...</div></div>
-    </section>
 
-    <section class="quote-band">
-      <div class="quote-mark" aria-hidden="true">“</div>
-      <blockquote>Quando você vem, a floresta fica em pé<br>e a comunidade segue <em>vivendo bem.</em></blockquote>
-      <p>— Associação de Turismo de São Jorge</p>
-    </section>
+      <div class="metric-grid" id="metrics"></div>
 
-    <section class="dashboard-section" id="painel">
-      <div class="dashboard-intro">
-        <p class="section-kicker">GESTÃO DO TERRITÓRIO</p>
-        <h2>O cuidado também<br>faz parte da viagem.</h2>
-        <p>Um espaço para a comunidade acompanhar reservas, entradas e a capacidade diária de visitação.</p>
-        <label class="token-label" for="admin-token">Chave de acesso da comunidade</label>
-        <div class="token-entry"><input type="password" id="admin-token" autocomplete="current-password" placeholder="Digite sua chave"><button class="button button-dark" id="load-dashboard" type="button">Acessar <span aria-hidden="true">→</span></button></div>
-        <p class="dashboard-message" id="dashboard-message" role="status"></p>
+      <div class="admin-tabs" role="tablist" aria-label="Seções do painel">
+        <button class="admin-tab active" type="button" role="tab" aria-selected="true" data-tab="reservas">Reservas</button>
+        <button class="admin-tab" type="button" role="tab" aria-selected="false" data-tab="roteiros">Roteiros</button>
       </div>
-      <div class="dashboard-preview" id="dashboard-content">
-        <div class="dashboard-empty"><span class="dashboard-symbol" aria-hidden="true">↗</span><strong>Seu território, em boas mãos.</strong><span>Entre para visualizar as reservas e o resumo financeiro.</span></div>
-      </div>
+
+      <section class="admin-view active" id="reservas-view">
+        <h3>Próximas reservas</h3>
+        <div id="booking-list" class="booking-list"></div>
+      </section>
+
+      <section class="admin-view" id="roteiros-view">
+        <div class="section-action-row">
+          <h3>Gerenciar roteiros</h3>
+          <button class="primary-button compact" id="new-tour" type="button">Novo roteiro</button>
+        </div>
+        <div id="managed-tour-list" class="managed-tour-list"></div>
+      </section>
     </section>
   </main>
 
-  <footer class="footer">
-    <a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true">r.</span><span>raiz<span class="brand-dot">.</span></span></a>
-    <p>Turismo com origem, cuidado e futuro.</p>
-    <span>Feito junto com quem vive o território.</span>
-    <a href="#inicio" class="back-top" aria-label="Voltar ao início">↑</a>
+  <footer class="site-footer">
+    <a class="brand" href="#inicio"><span class="brand-mark">R</span><span>Raiz</span></a>
+    <p>Turismo com origem comunitária.</p>
   </footer>
 
-  <dialog class="tour-form-dialog" id="tour-dialog" aria-labelledby="tour-dialog-title">
-    <form class="tour-form" id="tour-form">
-      <button class="dialog-close" type="button" aria-label="Fechar formulário de roteiro">×</button>
-      <p class="section-kicker">GESTÃO DE EXPERIÊNCIAS</p>
+  <dialog class="modal" id="user-account-dialog">
+    <div class="modal-card" id="account-card">
+      <button class="modal-close" type="button" data-close="user-account-dialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">Conta pessoal</p>
+      <h2 id="account-title">Entrar</h2>
+      <div class="account-tabs" role="tablist">
+        <button type="button" class="account-tab active" data-account-tab="login" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" class="account-tab" data-account-tab="signup" role="tab" aria-selected="false">Criar conta</button>
+      </div>
+      <form id="visitor-login-form">
+        <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+        <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="form-error" id="visitor-login-error" role="alert"></p>
+        <button class="primary-button full" type="submit">Entrar</button>
+      </form>
+      <form id="visitor-signup-form" hidden>
+        <label>Nome completo<input name="name" minlength="2" autocomplete="name" required></label>
+        <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+        <label>Telefone<input name="phone" minlength="8" autocomplete="tel"></label>
+        <label>Senha<input name="password" type="password" minlength="6" autocomplete="new-password" required></label>
+        <p class="form-error" id="visitor-signup-error" role="alert"></p>
+        <button class="primary-button full" type="submit">Criar conta</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="login-dialog">
+    <form class="modal-card" id="login-form">
+      <button class="modal-close" type="button" data-close="login-dialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">Área da comunidade</p>
+      <h2>Entrar no painel</h2>
+      <label>Usuário ou e-mail<input name="email" type="email" autocomplete="username" required></label>
+      <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button class="primary-button full" type="submit">Entrar</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="booking-dialog">
+    <form class="modal-card booking-card" id="booking-form">
+      <button class="modal-close" type="button" data-close="booking-dialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">Fazer reserva</p>
+      <h2 id="booking-title">Roteiro</h2>
+      <input type="hidden" name="tourId">
+      <div class="form-grid">
+        <label class="wide">Nome<input name="name" minlength="2" required></label>
+        <label>E-mail<input name="email" type="email" required></label>
+        <label>Telefone<input name="phone" minlength="8" required></label>
+        <label>Data<input name="date" type="date" required></label>
+        <label>Visitantes<input name="guests" type="number" min="1" max="20" value="2" required></label>
+      </div>
+      <div class="addon-list">
+        <label><span>Transporte fluvial<small id="transport-price"></small></span><input name="transport" type="checkbox"></label>
+        <label><span>Alimentação<small id="meal-price"></small></span><input name="meal" type="checkbox"></label>
+      </div>
+      <p class="availability" id="availability">Escolha uma data para consultar as vagas.</p>
+      <div class="booking-total">
+        <span id="price-per-person">R$ 0 por pessoa</span>
+        <strong id="price-total">R$ 0</strong>
+        <small>Sinal sugerido: <b id="price-deposit">R$ 0</b></small>
+      </div>
+      <p class="form-error" id="booking-error" role="alert"></p>
+      <button class="primary-button full" id="submit-booking" type="submit">Solicitar reserva</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="tour-dialog">
+    <form class="modal-card tour-card-form" id="tour-form">
+      <button class="modal-close" type="button" data-close="tour-dialog" aria-label="Fechar">×</button>
+      <p class="eyebrow">Cadastro de roteiro</p>
       <h2 id="tour-dialog-title">Novo roteiro</h2>
       <input type="hidden" name="id">
-      <div class="tour-form-grid">
-        <label class="tour-form-field tour-form-field-wide">Nome do roteiro<input name="name" required maxlength="120" placeholder="Ex.: Caminho do igarapé"></label>
-        <label class="tour-form-field">Categoria<select name="category" required>
+      <div class="form-grid">
+        <label class="wide">Nome<input name="name" maxlength="120" required></label>
+        <label>Categoria<select name="category" required>
           <option value="">Selecione</option>
           <option>Trilha ecológica</option>
           <option>Pesca esportiva</option>
           <option>Vivência comunitária</option>
+          <option>Vivência cultural</option>
+          <option>Evento cultural</option>
+          <option>Passeio natural</option>
           <option>Passeio de voadeira</option>
         </select></label>
-        <label class="tour-form-field">Duração<input name="duration" required maxlength="60" placeholder="Ex.: 5 horas"></label>
-        <label class="tour-form-field tour-form-field-wide">Localização<input name="location" required maxlength="160" placeholder="Comunidade · Município / UF"></label>
-        <label class="tour-form-field tour-form-field-wide">URL da imagem<input name="imageUrl" required type="url" placeholder="https://..."></label>
-        <label class="tour-form-field tour-form-field-wide">Descrição<textarea name="description" required maxlength="2000" rows="3" placeholder="Conte o que a pessoa vai viver"></textarea></label>
-        <label class="tour-form-field">Preço base (R$)<input name="price" required type="number" min="0" max="10000000" step="0.01" value="0"></label>
-        <label class="tour-form-field">Transporte fluvial (R$)<input name="transportPrice" required type="number" min="0" max="10000000" step="0.01" value="0"></label>
-        <label class="tour-form-field">Alimentação (R$)<input name="mealPrice" required type="number" min="0" max="10000000" step="0.01" value="0"></label>
-        <label class="tour-form-field">Limite diário<input name="capacity" required type="number" min="1" max="10000" step="1" value="10"></label>
+        <label>Duração<input name="duration" maxlength="60" required></label>
+        <label class="wide">Localização<input name="location" maxlength="160" required></label>
+        <label class="wide">Imagem (URL)<input name="imageUrl" type="url" required></label>
+        <label class="wide">Descrição<textarea name="description" maxlength="2000" rows="3" required></textarea></label>
+        <label>Preço base (R$)<input name="price" type="number" min="0" step="0.01" required></label>
+        <label>Transporte (R$)<input name="transportPrice" type="number" min="0" step="0.01" required></label>
+        <label>Alimentação (R$)<input name="mealPrice" type="number" min="0" step="0.01" required></label>
+        <label>Limite diário<input name="capacity" type="number" min="1" max="10000" required></label>
       </div>
-      <p class="tour-form-error" id="tour-form-error" role="alert"></p>
-      <div class="tour-form-actions"><button class="button button-dark" type="submit" id="save-tour">Salvar roteiro <span aria-hidden="true">→</span></button></div>
+      <p class="form-error" id="tour-form-error" role="alert"></p>
+      <button class="primary-button full" id="save-tour" type="submit">Salvar roteiro</button>
     </form>
   </dialog>
 
-  <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-title">
-    <form class="booking-form" id="booking-form">
-      <button class="dialog-close" type="button" aria-label="Fechar reserva">×</button>
-      <p class="section-kicker">RESERVA DIRETO COM A COMUNIDADE</p>
-      <h2 id="booking-title">Seu próximo<br><em>encontro.</em></h2>
-      <p class="booking-tour-name" id="booking-tour-name"></p>
-      <input type="hidden" name="tourId" id="booking-tour-id">
-      <div class="form-grid">
-        <label class="field field-wide">Seu nome<input name="name" required minlength="2" autocomplete="name" placeholder="Nome e sobrenome"></label>
-        <label class="field">E-mail<input name="email" required type="email" autocomplete="email" placeholder="voce@email.com"></label>
-        <label class="field">WhatsApp<input name="phone" required type="tel" minlength="8" autocomplete="tel" placeholder="(92) 99999-9999"></label>
-        <label class="field">Data da visita<input name="date" id="booking-date" required type="date"></label>
-        <label class="field">Visitantes<input name="guests" id="booking-guests" required type="number" min="1" max="20" value="2"></label>
-      </div>
-      <div class="option-list">
-        <label class="option-row"><span><strong>Transporte fluvial</strong><small id="transport-price"></small></span><input name="transport" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
-        <label class="option-row"><span><strong>Alimentação regional</strong><small id="meal-price"></small></span><input name="meal" type="checkbox"><span class="switch" aria-hidden="true"></span></label>
-      </div>
-      <div class="availability-line" id="availability-line" role="status">Escolha uma data para consultar as vagas.</div>
-      <div class="price-summary"><span><span id="price-per-person">R$ 0</span> por pessoa</span><strong id="price-total">R$ 0</strong><small>Sinal de 30% para reservar: <b id="price-deposit">R$ 0</b></small></div>
-      <p class="form-error" id="booking-error" role="alert"></p>
-      <button class="button button-dark button-full" type="submit" id="submit-booking">Solicitar reserva <span aria-hidden="true">→</span></button>
-      <p class="form-footnote">O sinal é registrado pela comunidade após a confirmação do pagamento.</p>
-    </form>
-  </dialog>
-
-  <dialog class="success-dialog" id="success-dialog" aria-labelledby="success-title">
-    <button class="dialog-close" type="button" aria-label="Fechar confirmação">×</button>
-    <span class="success-symbol" aria-hidden="true">✓</span>
-    <p class="section-kicker">PEDIDO ENVIADO</p>
-    <h2 id="success-title">Já estamos<br><em>preparando tudo.</em></h2>
-    <p id="success-message">A comunidade vai entrar em contato para combinar o sinal e confirmar sua experiência.</p>
-    <button class="button button-dark" type="button" id="success-close">Voltar aos roteiros <span aria-hidden="true">↗</span></button>
+  <dialog class="modal" id="success-dialog">
+    <div class="modal-card success-card">
+      <button class="modal-close" type="button" data-close="success-dialog" aria-label="Fechar">×</button>
+      <span class="success-mark">✓</span>
+      <p class="eyebrow">Reserva registrada</p>
+      <h2 id="success-title">Solicitação enviada</h2>
+      <p id="success-message"></p>
+    </div>
   </dialog>
 </body>
 </html>

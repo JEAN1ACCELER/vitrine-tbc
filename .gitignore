@@ -3,5 +3,5 @@ downloads/
 .vscode/
 .env
 .env.*
-!.env.example
+.env.example
 npm-debug.log*
